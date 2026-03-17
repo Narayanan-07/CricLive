@@ -1,0 +1,255 @@
+PROJECT TITLE: CricLive - Live Cricket Scoring & Analytics Platform
+
+TECH STACK: HTML, CSS, JavaScript, Python, Flask, SQLite
+
+------------------------------------------------------------
+1. ABSTRACT
+------------------------------------------------------------
+
+CricLive is a web-based application designed to bring professional-grade scoring and analytics to local cricket matches such as gully, box, and tape-ball cricket. The platform enables scorers to record every ball in real time, compute live win probabilities, and track player careers over multiple matches. A modern HTML, CSS, and JavaScript frontend is combined with a Python Flask backend and a SQLite database to provide a responsive and fully local experience. Advanced features such as Player of the Match calculation and professional PDF scorecards are generated on the server side and consumed via REST APIs. The system aims to bridge the gap between informal local cricket and the rich analytical tools available in professional cricket.
+
+------------------------------------------------------------
+2. PROBLEM STATEMENT
+------------------------------------------------------------
+
+Cricket is widely played at informal and semi-professional levels, but local matches rarely benefit from structured scoring and analytics. Traditional paper-based scorebooks are error-prone, hard to aggregate across matches, and do not provide insights such as player career statistics, partnership breakdowns, or win probability projections. Existing commercial scoring applications are often designed for professional or league setups, require internet connectivity, may involve subscription fees, and can be too complex or heavyweight for small tournaments and casual players.
+
+CricLive addresses this gap by providing a lightweight, fully local, and user-friendly web application for live scoring and analytics. It is tailored to laptop and desktop browsers, does not require any external servers or cloud services, and persists data in a local SQLite database. By integrating advanced analytics such as a win probability engine and Player of the Match calculation, it brings professional-style insights to local cricket in a form that is accessible to community organizers and players.
+
+------------------------------------------------------------
+3. OBJECTIVES
+------------------------------------------------------------
+
+- To design and implement a single-page web application that supports ball-by-ball scoring for local cricket matches.
+- To provide an intuitive user interface for setting up teams, managing toss decisions, and scoring every delivery.
+- To persist match and player statistics in a local SQLite database for long-term career tracking.
+- To implement backend analytics for win probability and Player of the Match determination.
+- To generate professional-quality scorecard PDFs summarizing completed matches.
+- To ensure offline-friendly operation where all critical functionality works on a local machine with minimal dependencies.
+
+------------------------------------------------------------
+4. SYSTEM ARCHITECTURE
+------------------------------------------------------------
+
+The CricLive system follows a classic client–server architecture with a clear separation between the frontend and backend components.
+
+Frontend:
+The frontend is built using HTML, CSS, and Vanilla JavaScript. The main user interface resides in a single HTML file (frontend/index.html) that contains seven logical screens: Home, Match Setup, Toss, Live Scoring, Innings Break, Match Result, and Career Stats. CSS (frontend/style.css) defines a dark “stadium plus neon” theme, responsive grid layout, and animations such as score flash, wicket flash, and toss coin flipping. JavaScript (frontend/app.js) maintains the entire match state in a structured object, handles user interactions (button clicks, prompts, navigation), performs local validation, and orchestrates the flow from match setup through result presentation.
+
+Backend:
+The backend is implemented using Python and the Flask web framework. The primary entry point (backend/app.py) exposes a set of RESTful endpoints to perform analytics and persistence operations. The analytics module (backend/analytics.py) encapsulates pure Python functions for computing win probability and Player of the Match scores. The database module (backend/database.py) manages the SQLite connection, initializes tables if they do not exist, and implements functions for saving match data and querying aggregated or per-player statistics. The PDF generator (backend/pdf_generator.py) uses ReportLab to produce professional scorecard documents.
+
+Communication:
+The frontend communicates with the backend using the Fetch API over HTTP. JavaScript sends JSON payloads to the Flask endpoints and receives JSON responses or binary PDF content. For example, the win probability endpoint (/api/win-probability) accepts the target, current score, wickets, and balls remaining, and returns a JSON object containing the batting and bowling team probabilities. Similarly, the Player of the Match endpoint (/api/player-of-match) accepts a list of player statistics and returns a JSON object naming the best performer and the reasoning. The scorecard generation endpoint (/api/generate-scorecard) accepts a consolidated match data JSON and responds with a PDF stream which the frontend downloads as a file.
+
+Data Storage:
+SQLite is used as the persistent storage layer. The database file (criclive.db) is local to the machine and is created automatically when the application starts. Two main tables are defined: matches and player_stats. The matches table stores match-level metadata and a serialized JSON of the full match data, while the player_stats table stores normalized per-player statistics per match. The backend provides query functions to return aggregated career statistics across all saved matches and detailed match histories for individual players.
+
+------------------------------------------------------------
+5. TECH STACK
+------------------------------------------------------------
+
+HTML5:
+HTML5 is used to structure the single-page interface, define semantic sections for each screen, and integrate forms and buttons required for match setup and live scoring. It is lightweight, universally supported, and appropriate for a desktop browser-based college project.
+
+CSS3:
+CSS3 provides the styling, layout, and animations that give CricLive a professional sports dashboard feel. Flexbox and CSS Grid are used to implement a two-column layout on the live scoring screen, while custom properties (CSS variables) encapsulate the color palette and typography. Animations such as coin flipping, score flashing, and wicket celebrations are implemented entirely in CSS, resulting in a smooth user experience without additional libraries.
+
+JavaScript (ES6+):
+Vanilla JavaScript manages the dynamic behavior of the application. It maintains a comprehensive match state object that includes innings data, batsmen and bowlers statistics, partnerships, and ball-by-ball history. JavaScript also implements critical logic such as strike rotation, extras handling, innings switching, win detection, localStorage backup, and communication with the Flask backend using the Fetch API.
+
+Python 3:
+Python is used on the server side because of its simplicity, readability, and rich ecosystem. It is well suited for quickly building web APIs and performing numerical calculations, which are required for the win probability and Player of the Match algorithms.
+
+Flask:
+Flask is a lightweight web framework that provides routing, request handling, and JSON serialization. It is used to expose REST endpoints for win probability calculation, Player of the Match determination, scorecard PDF generation, and career statistics management. Flask-CORS is enabled to allow the browser-based frontend to call these endpoints from a different port during development.
+
+SQLite:
+SQLite is a file-based relational database management system. It is ideal for a local college project because it requires no separate server installation, yet provides full SQL capabilities. In CricLive, SQLite stores both match-level data and normalized player statistics, enabling aggregated views such as total runs, strike rates, and bowling economies across multiple matches.
+
+ReportLab:
+ReportLab is a Python library for generating PDF documents. It is used to create aesthetically pleasing scorecards containing batting and bowling tables, extras, partnerships, and Player of the Match information. Using ReportLab allows the project to demonstrate document generation capabilities and produce artifacts that can be shared with players and organizers.
+
+------------------------------------------------------------
+6. FEATURES IMPLEMENTED
+------------------------------------------------------------
+
+6.1 Toss Selection
+The toss selection feature allows the scorer to choose which team wins the toss and whether they elect to bat or bowl first. The Toss screen in the frontend displays a coin graphic with a flip animation implemented using CSS 3D transforms. When the user flips the coin and selects the winner and decision, JavaScript persists this information in the match state and automatically determines which team will bat first. This decision drives the batting order and the initial setup of the live scoring screen.
+
+6.2 Live Ball-by-Ball Scoring
+The Live Scoring screen is the core interface for capturing every delivery. It displays the current score, wickets, overs, batsmen scores, and bowler figures. JavaScript exposes functions such as recordBall(type, runs) that update the match state in response to button clicks for 0, 1, 2, 3, 4, and 6 runs. Each call records the ball in a history array, updates the batsman and bowler statistics, advances the ball count, and refreshes the user interface with the latest totals and overs.
+
+6.3 Extras Handling
+Extras such as wides, no-balls, byes, and leg-byes are handled explicitly in the scoring logic. For wides and no-balls, the system increments the team score and extras tally without counting a legal delivery, while byes and leg-byes increase both the score and ball count. The extras are stored in a nested extras object (wides, noballs, byes, legbyes) within the live state and are later summarized in the innings data sent to the backend and included in PDF scorecards.
+
+6.4 Innings Management
+The system supports two innings with automatic switching conditions. When ten wickets fall or the predetermined number of overs has been bowled, the endInnings function consolidates the live state into an innings summary object. This includes batting, bowling, extras, overs played, and partnerships. For the first innings, the summary is shown on the Innings Break screen, where the target is computed as runs scored plus one. The scorer can then start the second innings, which resets the live state, swaps the batting team, and reinitializes the batting and bowling line-ups. After the second innings ends, the application computes the winner and transitions to the Match Result screen.
+
+6.5 Partnerships Tracker
+Partnerships are tracked throughout the innings by maintaining a currentPartnership object containing runs and balls faced by the current pair of batsmen. Whenever a wicket falls and a new batsman arrives, the existing partnership record is pushed into a partnerships array and a new partnership is started. These records are stored as part of the innings data structure and displayed in summary form at the innings break and match result screens. The backend also includes partnerships in the generated PDF scorecards.
+
+6.6 Win Probability Engine
+The win probability feature estimates the likelihood of the chasing team winning at any point in the second innings. After every completed over, JavaScript sends a JSON payload to the /api/win-probability endpoint containing the target score, current score, wickets lost, balls remaining, and total balls in the innings. The backend’s calculate_win_probability function computes the current run rate, required run rate, and a wicket factor based on remaining wickets. It then derives a probability score for the batting and bowling sides. The frontend receives this probability and updates a split progress bar, visually reflecting the advantage of either team.
+
+6.7 Player of the Match Calculator
+At the end of a match, CricLive computes the Player of the Match using a weighted scoring formula implemented on the backend. JavaScript aggregates per-player batting and bowling statistics across both innings and sends this list to the /api/player-of-match endpoint. The calculate_potm function evaluates each player based on runs scored, strike rate, number of boundaries, wickets taken, bowling economy, and catches. The highest-scoring player is returned with a textual explanation, which is displayed on the Match Result screen as the official Player of the Match.
+
+6.8 Scorecard PDF Generator
+The PDF generator feature allows users to download a professionally formatted scorecard. When invoked from the result screen, JavaScript sends a consolidated match data object to the /api/generate-scorecard endpoint. The backend uses ReportLab to construct tables for batting, bowling, extras, and partnerships for each innings, as well as a header containing match details and toss information. If Player of the Match data is available, it is appended to the bottom of the document. The resulting PDF bytes are streamed back to the browser, which triggers a download named “scorecard.pdf”.
+
+6.9 Player Career Stats
+The Player Career Stats module enables long-term tracking of individual performances. When a match is saved, the frontend collates per-player statistics (runs, balls faced, boundaries, wickets, overs bowled, runs conceded, and catches) into a normalized structure and sends it to the /api/save-match endpoint along with basic match metadata. The database layer writes a record into the matches table and multiple records into the player_stats table. Subsequent requests to /api/career-stats return aggregated statistics per player using SQL SUM and COUNT operations, while /api/career-stats/<name> returns match-by-match histories for a selected player.
+
+6.10 LocalStorage Backup
+To avoid data loss during an ongoing match, CricLive uses the browser’s localStorage to backup the entire state object after every recorded ball. The saveToLocalStorage function serializes the state to JSON and stores it under a fixed key, while loadFromLocalStorage attempts to restore this state on page load. If valid state data is present, the application rebuilds the user interface to reflect the previously saved match progress. This design ensures resilience against accidental browser refreshes or temporary connectivity issues to the local backend.
+
+------------------------------------------------------------
+7. DATABASE SCHEMA
+------------------------------------------------------------
+
+The SQLite database used by CricLive contains two primary tables: matches and player_stats.
+
+The matches table stores match-level information:
+- id (TEXT, PRIMARY KEY): Unique identifier for each match.
+- date (TEXT): Date of the match in ISO format.
+- team1 (TEXT): Name of the first team.
+- team2 (TEXT): Name of the second team.
+- winner (TEXT): Name of the winning team or a special value for a tie.
+- overs (INTEGER): Number of overs per innings.
+- match_data (TEXT): Serialized JSON containing the full match structure, including innings, partnerships, and other rich details.
+
+The player_stats table stores per-player, per-match statistics:
+- id (INTEGER, PRIMARY KEY AUTOINCREMENT): Unique row identifier.
+- player_name (TEXT): Name of the player.
+- match_id (TEXT): Foreign key referencing matches.id.
+- runs (INTEGER): Total runs scored by the player in the match.
+- balls_faced (INTEGER): Number of balls faced while batting.
+- fours (INTEGER): Number of fours hit.
+- sixes (INTEGER): Number of sixes hit.
+- wickets (INTEGER): Number of wickets taken while bowling.
+- overs_bowled (REAL): Overs bowled (can be fractional to represent balls).
+- runs_conceded (INTEGER): Runs conceded while bowling.
+- catches (INTEGER): Number of catches taken.
+
+This schema supports efficient aggregation of batting and bowling statistics across matches using SQL GROUP BY and SUM functions, as implemented in the get_all_career_stats and get_player_stats functions in backend/database.py.
+
+------------------------------------------------------------
+8. API ENDPOINTS
+------------------------------------------------------------
+
+/api/win-probability (POST):
+Input: JSON object containing target, current_score, wickets_lost, balls_remaining, and balls_total.  
+Output: JSON object with batting_team_probability and bowling_team_probability as integer percentages.  
+Purpose: To compute and return the live win probability during the second innings.
+
+/api/player-of-match (POST):
+Input: JSON object with a players array, where each element describes a player’s aggregated performance (runs, balls_faced, fours, sixes, wickets, overs_bowled, runs_conceded, catches).  
+Output: JSON object with player (name of Player of the Match), score (numeric rating), and reason (textual justification).  
+Purpose: To determine and explain the Player of the Match based on a weighted formula.
+
+/api/generate-scorecard (POST):
+Input: JSON object representing the full match, including teams, date, toss details, and innings1 and innings2 structures.  
+Output: PDF file stream named “scorecard.pdf”.  
+Purpose: To generate and return a professional scorecard document for the completed match.
+
+/api/save-match (POST):
+Input: JSON object containing match (match metadata and embedded innings data) and player_stats (list of normalized per-player statistics).  
+Output: JSON object confirming success (e.g., { "status": "ok" }).  
+Purpose: To persist a completed match and associated player statistics into the SQLite database.
+
+/api/career-stats (GET):
+Input: None.  
+Output: JSON array where each element contains aggregated statistics for a player, including matches played, total_runs, total_balls, total_fours, total_sixes, total_wickets, total_overs_bowled, total_runs_conceded, total_catches, batting_average, strike_rate, and bowling_economy.  
+Purpose: To provide an overview of all recorded players’ career statistics.
+
+/api/career-stats/<player_name> (GET):
+Input: Player name as a URL path parameter.  
+Output: JSON array of match records for the specified player, including match date, teams, winner, runs, balls_faced, fours, sixes, wickets, overs_bowled, runs_conceded, and catches.  
+Purpose: To provide detailed, match-by-match statistics for an individual player.
+
+------------------------------------------------------------
+9. WIN PROBABILITY ALGORITHM
+------------------------------------------------------------
+
+The win probability algorithm implemented in backend/analytics.py aims to provide a heuristic estimate of the chasing team’s likelihood of victory. It considers target score, current score, wickets lost, balls remaining, and total balls in the innings.
+
+First, the algorithm computes the number of runs needed (target minus current_score) and the number of balls already used (balls_total minus balls_remaining). The required run rate (RRR) is calculated as runs_needed multiplied by six divided by balls_remaining. If no balls remain, RRR is treated as infinite. The current run rate (CRR) is computed as current_score multiplied by six divided by balls_used, with a special case for the start of the innings where CRR is zero.
+
+Next, the algorithm introduces a wicket factor to account for the number of wickets remaining. It calculates wickets_remaining as ten minus wickets_lost and normalizes this to a fraction of the full batting lineup (wickets_remaining / 10). When all wickets are lost or the value is non-positive, a small floor value is used to avoid a zero factor.
+
+The core probability estimate is based on the ratio between CRR and RRR. If RRR is zero (meaning the target has been reached or exceeded), the batting probability is set to 1.0. Otherwise, a rate_ratio is computed as CRR divided by RRR (or treated as a high value when RRR is non-positive). This ratio is then clamped into a range between 0.1 and 2.0, producing a rate_factor that avoids extreme magnitudes. The raw batting probability is obtained by multiplying rate_factor and wicket_factor.
+
+To keep probabilities within a realistic and stable range, the algorithm clamps the batting_prob between 0.05 and 0.95 before converting it to a percentage. The final batting_team_probability is the rounded value of batting_prob multiplied by 100, while bowling_team_probability is simply 100 minus the batting probability. Although heuristic in nature, this approach captures key intuitions: higher current run rate relative to required run rate and more wickets in hand both increase the chasing side’s chance of winning.
+
+------------------------------------------------------------
+10. PLAYER OF THE MATCH FORMULA
+------------------------------------------------------------
+
+The Player of the Match (POTM) algorithm evaluates each player’s impact across batting, bowling, and fielding disciplines. It is implemented in the calculate_potm function in backend/analytics.py and consumes a list of players with aggregated statistics.
+
+For batting, the algorithm considers runs, strike rate, and boundary hitting. It computes strike_rate as (runs * 100) / balls_faced when balls_faced is positive. The batting_score is calculated as runs multiplied by 1.2, plus a strike rate component (strike_rate / 100 * 10), plus one point per four and two points per six. This weighting rewards both volume of runs and scoring efficiency, giving additional credit for boundaries.
+
+For bowling, the algorithm considers wickets and economy rate. The bowling_score starts as wickets multiplied by 25, reflecting the high value of dismissals in limited-overs cricket. If a player has bowled overs and maintained an economy rate below six runs per over, an additional bonus of 10 points is added. This incentivizes economical bowling performances in addition to wicket-taking.
+
+Fielding contributions are captured via catches. The fielding_score is computed as catches multiplied by five, granting meaningful weight to impactful fielding.
+
+The total_score for each player is the sum of batting_score, bowling_score, and fielding_score. The algorithm iterates through all players, tracking the highest total_score encountered. For the best player, it constructs a human-readable reason string, such as “67 runs (SR: 150) + 2 wickets + 1 catches”, reflecting the primary contributions. The function finally returns a dictionary containing the player’s name, the numeric score, and the textual reason, which the frontend displays on the Match Result screen.
+
+------------------------------------------------------------
+11. CHALLENGES AND SOLUTIONS
+------------------------------------------------------------
+
+Challenge 1: Maintaining Consistent Match State Across Multiple Screens  
+The application involves multiple screens (setup, toss, scoring, innings break, result, and career stats) operating on a shared match state. A key challenge was avoiding inconsistencies when transitioning between screens, especially when switching innings or undoing deliveries. This was mitigated by centralizing all match-related information in a single state object in JavaScript and ensuring that every state mutation was followed by a dedicated renderScore function call. Additionally, the same state object is serialized to localStorage after every ball, providing a single source of truth that can be restored if needed.
+
+Challenge 2: Correct Handling of Extras and Legal Deliveries  
+Wide balls and no-balls add runs without consuming a legal delivery, whereas byes and leg-byes increase both the score and the ball count. Mishandling these cases would corrupt over calculations and bowling figures. The solution was to represent each ball with explicit fields for type, runs, and a boolean flag indicating whether it counts as a legal delivery. The recordBall function updates the score, extras, and ball count based on this type and uses separate logic paths to adjust bowler statistics and overs. This design ensures that overs and economy rates remain accurate even in the presence of complex extras.
+
+Challenge 3: Designing a Flexible Yet Simple Win Probability Model  
+Developing a fully statistically rigorous win probability model would require large historical datasets, which are beyond the scope of a college project. At the same time, the application needed a realistic and responsive probability indicator. The adopted solution was to implement a heuristic model that combines current run rate, required run rate, and wickets remaining into a single probability metric. By clamping key ratios and probabilities into sensible ranges, the model avoids extreme or unstable outputs while still reflecting intuitive match situations, such as rapid scoring or frequent wicket losses.
+
+------------------------------------------------------------
+12. SAMPLE SCREENSHOTS SECTION
+------------------------------------------------------------
+
+[Screenshot: Home Screen]
+
+[Screenshot: Match Setup Screen]
+
+[Screenshot: Toss Screen]
+
+[Screenshot: Live Scoring Screen]
+
+[Screenshot: Innings Break Screen]
+
+[Screenshot: Match Result Screen]
+
+[Screenshot: Career Stats Screen]
+
+------------------------------------------------------------
+13. FUTURE ENHANCEMENTS
+------------------------------------------------------------
+
+- Integration of authentication and user accounts so that multiple scorers can maintain their own sets of matches on a shared machine.
+- Support for multi-innings formats and configurable match types (e.g., Test-style matches or tournaments with multiple group and knockout stages).
+- Enhanced visualization, including wagon wheels, run rate graphs, and progression charts for partnerships and win probability.
+- Optional cloud synchronization module to upload completed matches and career statistics to a remote server when internet is available.
+- Integration with computer vision tools (e.g., YOLOv8) in a future version to assist in automated ball outcome detection from video feeds.
+
+------------------------------------------------------------
+14. CONCLUSION
+------------------------------------------------------------
+
+CricLive demonstrates how modern web technologies and lightweight backend frameworks can be combined to deliver professional-level scoring and analytics for local cricket. By focusing on a single-page interface with a rich, responsive user experience, the application makes live scoring accessible to community organizers and players without requiring specialized hardware or subscriptions. The integration of analytics, including win probability and Player of the Match calculation, together with persistent career statistics and PDF scorecards, illustrates the potential of data-driven insights even at grassroots levels of the game. Overall, the project successfully meets its objectives and provides a solid foundation for further enhancements and real-world adoption.
+
+------------------------------------------------------------
+15. REFERENCES
+------------------------------------------------------------
+
+- Flask Documentation: https://flask.palletsprojects.com/
+- ReportLab User Guide: https://www.reportlab.com/documentation/
+- SQLite Documentation: https://www.sqlite.org/docs.html
+- MDN Web Docs for HTML, CSS, and JavaScript: https://developer.mozilla.org/
+- YOLOv8 Documentation (for future computer vision integration): https://docs.ultralytics.com/
+

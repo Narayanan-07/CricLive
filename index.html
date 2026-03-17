@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CricLive — Local Cricket, Professional Stats</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN 1 — SETUP
+════════════════════════════════════════════ -->
+<div id="screen-setup" class="screen active">
+  <div class="setup-bg">
+    <div class="pitch-lines"></div>
+  </div>
+  <div class="setup-container">
+    <div class="brand">
+      <span class="brand-icon">🏏</span>
+      <h1 class="brand-name">CRICLIVE</h1>
+      <p class="brand-sub">Local Cricket. Professional Stats.</p>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-section">
+        <label class="field-label">MATCH FORMAT</label>
+        <div class="format-pills">
+          <button class="pill active" data-overs="6">T6</button>
+          <button class="pill" data-overs="10">T10</button>
+          <button class="pill" data-overs="20">T20</button>
+          <button class="pill" data-overs="50">ODI</button>
+        </div>
+      </div>
+
+      <div class="teams-row">
+        <div class="team-input-block">
+          <label class="field-label">TEAM A</label>
+          <input type="text" id="team1-name" placeholder="Team name" maxlength="20"/>
+          <div id="team1-players" class="players-list"></div>
+          <button class="add-player-btn" onclick="addPlayer(1)">+ Add Player</button>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="team-input-block">
+          <label class="field-label">TEAM B</label>
+          <input type="text" id="team2-name" placeholder="Team name" maxlength="20"/>
+          <div id="team2-players" class="players-list"></div>
+          <button class="add-player-btn" onclick="addPlayer(2)">+ Add Player</button>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="startToss()">PROCEED TO TOSS →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN 2 — TOSS
+════════════════════════════════════════════ -->
+<div id="screen-toss" class="screen">
+  <div class="toss-container">
+    <h2 class="section-title">TOSS</h2>
+    <p class="toss-subtitle">Who won the toss?</p>
+
+    <div class="toss-teams">
+      <button class="toss-team-btn" id="toss-btn-1" onclick="selectTossWinner(1)"></button>
+      <button class="toss-team-btn" id="toss-btn-2" onclick="selectTossWinner(2)"></button>
+    </div>
+
+    <div id="toss-choice-section" class="toss-choice hidden">
+      <p class="toss-subtitle"><span id="toss-winner-name"></span> chose to…</p>
+      <div class="toss-choice-btns">
+        <button class="choice-btn" onclick="setTossChoice('bat')">🏏 BAT FIRST</button>
+        <button class="choice-btn" onclick="setTossChoice('bowl')">🎯 BOWL FIRST</button>
+      </div>
+    </div>
+
+    <button id="start-match-btn" class="btn-primary hidden" onclick="startMatch()">START MATCH →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN 3 — SCORING
+════════════════════════════════════════════ -->
+<div id="screen-scoring" class="screen">
+  <!-- Top Bar -->
+  <div class="score-topbar">
+    <div class="match-title-bar">
+      <span id="match-label">INNINGS 1</span>
+      <span id="match-format-label"></span>
+    </div>
+    <button class="btn-icon" onclick="showHistory()">📋</button>
+  </div>
+
+  <!-- Main Score Display -->
+  <div class="score-hero">
+    <div class="batting-team-name" id="batting-team-display"></div>
+    <div class="main-score">
+      <span id="score-runs">0</span>
+      <span class="score-sep">/</span>
+      <span id="score-wickets">0</span>
+    </div>
+    <div class="score-meta">
+      <span id="score-overs">0.0</span> ov
+      &nbsp;·&nbsp;
+      CRR <span id="score-crr">0.00</span>
+    </div>
+    <div id="target-bar" class="target-bar hidden">
+      Need <span id="target-runs-needed"></span> off <span id="target-balls-left"></span> balls
+      &nbsp;·&nbsp; RRR <span id="score-rrr">—</span>
+    </div>
+  </div>
+
+  <!-- Win Probability Bar -->
+  <div class="prob-section">
+    <div class="prob-labels">
+      <span id="prob-team1-name">Team A</span>
+      <span class="prob-center-label">WIN PROBABILITY</span>
+      <span id="prob-team2-name">Team B</span>
+    </div>
+    <div class="prob-bar-wrap">
+      <div class="prob-bar">
+        <div class="prob-fill" id="prob-fill" style="width:50%"></div>
+      </div>
+    </div>
+    <div class="prob-pct-row">
+      <span id="prob-pct-1">50%</span>
+      <span id="prob-pct-2">50%</span>
+    </div>
+  </div>
+
+  <!-- Batsmen on crease -->
+  <div class="batsmen-panel">
+    <div class="batsman-row" id="batsman-striker">
+      <span class="bat-indicator">●</span>
+      <span class="bat-name" id="striker-name">—</span>
+      <span class="bat-stats" id="striker-stats">0 (0)</span>
+    </div>
+    <div class="batsman-row" id="batsman-nonstriker">
+      <span class="bat-indicator muted">○</span>
+      <span class="bat-name" id="nonstriker-name">—</span>
+      <span class="bat-stats" id="nonstriker-stats">0 (0)</span>
+    </div>
+    <div class="bowler-row">
+      <span class="bowl-label">BOWLING:</span>
+      <span id="bowler-name">—</span>
+      <span id="bowler-stats" class="bowl-stats"></span>
+    </div>
+  </div>
+
+  <!-- Over dots -->
+  <div class="over-track">
+    <div class="over-label-row">
+      <span>THIS OVER</span>
+      <span id="over-runs-label">0 runs</span>
+    </div>
+    <div class="over-dots" id="over-dots"></div>
+  </div>
+
+  <!-- Partnerships -->
+  <div class="partnership-strip">
+    <span class="part-label">PARTNERSHIP</span>
+    <span id="partnership-runs">0</span> runs &nbsp;·&nbsp;
+    <span id="partnership-balls">0</span> balls
+  </div>
+
+  <!-- Scoring Buttons -->
+  <div class="scoring-grid">
+    <button class="run-btn" onclick="addRun(0)">0</button>
+    <button class="run-btn" onclick="addRun(1)">1</button>
+    <button class="run-btn" onclick="addRun(2)">2</button>
+    <button class="run-btn" onclick="addRun(3)">3</button>
+    <button class="run-btn boundary" onclick="addRun(4)">4</button>
+    <button class="run-btn six" onclick="addRun(6)">6</button>
+  </div>
+
+  <div class="extras-grid">
+    <button class="extra-btn" onclick="addExtra('wide')">WIDE</button>
+    <button class="extra-btn" onclick="addExtra('noball')">NO BALL</button>
+    <button class="extra-btn" onclick="addExtra('bye')">BYE</button>
+    <button class="wicket-btn" onclick="addWicket()">WICKET 🎯</button>
+  </div>
+
+  <div class="action-row">
+    <button class="action-btn" onclick="undoLast()">↩ UNDO</button>
+    <button class="action-btn" onclick="showSelectBatsman()">CHANGE BATSMAN</button>
+    <button class="action-btn" onclick="showSelectBowler()">CHANGE BOWLER</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN 4 — INNINGS BREAK
+════════════════════════════════════════════ -->
+<div id="screen-innings-break" class="screen">
+  <div class="break-container">
+    <div class="break-badge">INNINGS BREAK</div>
+    <div class="break-team" id="break-team1-name"></div>
+    <div class="break-score" id="break-score"></div>
+    <div class="break-target-line">
+      <span id="break-team2-name"></span> need <span id="break-target"></span> to win
+    </div>
+    <div class="break-stats" id="break-top-batsman"></div>
+    <button class="btn-primary" onclick="startSecondInnings()">START 2ND INNINGS →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN 5 — RESULT
+════════════════════════════════════════════ -->
+<div id="screen-result" class="screen">
+  <div class="result-container">
+    <div class="result-trophy">🏆</div>
+    <div class="result-winner" id="result-winner-text"></div>
+    <div class="result-margin" id="result-margin-text"></div>
+
+    <div class="scorecard-block">
+      <div class="scorecard-team" id="scorecard-team1"></div>
+      <div class="scorecard-team" id="scorecard-team2"></div>
+    </div>
+
+    <!-- Player of the Match -->
+    <div class="potm-block">
+      <div class="potm-label">⭐ PLAYER OF THE MATCH</div>
+      <div class="potm-name" id="potm-name"></div>
+      <div class="potm-stats" id="potm-stats"></div>
+    </div>
+
+    <!-- Partnerships Summary -->
+    <div class="partnerships-block">
+      <div class="block-title">PARTNERSHIPS</div>
+      <div id="partnerships-list"></div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn-primary" onclick="downloadScorecard

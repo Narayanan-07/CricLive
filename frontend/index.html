@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CricLive</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="navbar">
+      <div class="navbar-left">
+        <div class="navbar-logo">🏏</div>
+        <div class="navbar-title">CricLive</div>
+      </div>
+      <div class="navbar-actions">
+        <button class="btn btn-primary" id="nav-new-match">
+          <span class="btn-icon">➕</span>
+          <span>New Match</span>
+        </button>
+        <button class="btn btn-ghost" id="nav-career-stats">
+          <span class="btn-icon">📊</span>
+          <span>Career Stats</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="screen active" id="screen-home">
+        <div class="screen-header">
+          <h2 class="screen-title">Local Cricket, Pro Analytics</h2>
+          <p class="screen-subtitle">Score every ball, track every career, generate professional scorecards.</p>
+        </div>
+        <div class="card">
+          <div class="home-cta-grid">
+            <div class="home-cta-card" id="home-start-match">
+              <div class="home-cta-title">Start New Match</div>
+              <div class="home-cta-desc">Set up teams, overs and go straight into a live scoring console.</div>
+            </div>
+            <div class="home-cta-card secondary" id="home-view-career">
+              <div class="home-cta-title">Career Stats</div>
+              <div class="home-cta-desc">See lifetime runs, wickets and match history for every player.</div>
+            </div>
+          </div>
+
+          <div class="recent-matches">
+            <div class="recent-matches-title">Recent Matches</div>
+            <div class="recent-list" id="recent-matches-list">
+              <!-- populated from career stats -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-setup">
+        <div class="screen-header">
+          <h2 class="screen-title">Match Setup</h2>
+          <p class="screen-subtitle">Enter team names, players and overs for this match.</p>
+        </div>
+        <div class="card">
+          <div class="grid-2">
+            <div>
+              <div class="form-row">
+                <label class="form-label">Team 1 Name</label>
+                <input class="input" id="team1-name" placeholder="e.g. Mumbai Strikers" />
+              </div>
+              <div class="form-row">
+                <label class="form-label">Add Player</label>
+                <input class="input" id="team1-player-input" placeholder="Player name" />
+              </div>
+              <button class="btn btn-ghost" id="team1-add-player">Add Player</button>
+              <div class="player-list" id="team1-player-list"></div>
+            </div>
+            <div>
+              <div class="form-row">
+                <label class="form-label">Team 2 Name</label>
+                <input class="input" id="team2-name" placeholder="e.g. Delhi Riders" />
+              </div>
+              <div class="form-row">
+                <label class="form-label">Add Player</label>
+                <input class="input" id="team2-player-input" placeholder="Player name" />
+              </div>
+              <button class="btn btn-ghost" id="team2-add-player">Add Player</button>
+              <div class="player-list" id="team2-player-list"></div>
+            </div>
+          </div>
+          <div class="form-row" style="margin-top: 16px;">
+            <label class="form-label">Overs</label>
+            <select class="select" id="overs-select">
+              <option value="5">5 overs</option>
+              <option value="10" selected>10 overs</option>
+              <option value="20">20 overs</option>
+              <option value="custom">Custom...</option>
+            </select>
+          </div>
+          <div class="form-row" id="overs-custom-row" style="display:none;">
+            <label class="form-label">Custom Overs</label>
+            <input type="number" min="1" max="50" class="input" id="overs-custom-input" />
+          </div>
+          <div style="margin-top: 16px; display:flex; justify-content:flex-end; gap:12px;">
+            <button class="btn btn-ghost" id="setup-back-home">Back</button>
+            <button class="btn btn-primary" id="setup-proceed-toss">Proceed to Toss</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-toss">
+        <div class="screen-header">
+          <h2 class="screen-title">Toss</h2>
+          <p class="screen-subtitle">Flip the coin and choose bat or bowl.</p>
+        </div>
+        <div class="card">
+          <div class="toss-coin-container">
+            <div class="coin" id="toss-coin">TOSS</div>
+            <div>
+              <button class="btn btn-primary" id="toss-flip-btn">Flip Coin</button>
+            </div>
+            <div class="form-row" style="max-width:260px; width:100%;">
+              <label class="form-label">Toss Winner</label>
+              <select class="select" id="toss-winner-select"></select>
+            </div>
+            <div class="form-row" style="max-width:260px; width:100%;">
+              <label class="form-label">Decision</label>
+              <select class="select" id="toss-choice-select">
+                <option value="bat">Bat</option>
+                <option value="bowl">Bowl</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="toss-start-match">Start Match</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-scoring">
+        <div class="screen-header">
+          <h2 class="screen-title" id="scoring-match-title">Live Scoring</h2>
+          <p class="screen-subtitle" id="scoring-subtitle"></p>
+        </div>
+        <div class="card">
+          <div class="scoring-grid">
+            <div class="left">
+              <div style="margin-bottom:12px;">
+                <div class="score-main" id="live-score-display">
+                  <span id="live-runs">0</span><span class="sep"> / </span><span id="live-wkts">0</span>
+                </div>
+                <div class="score-overs" id="live-overs-display">Overs: 0.0</div>
+              </div>
+              <div class="batsmen-panel">
+                <div class="batsman-row">
+                  <span class="batsman-name striker" id="striker-name">-</span>
+                  <span id="striker-stats">0 (0)</span>
+                </div>
+                <div class="batsman-row">
+                  <span class="batsman-name" id="nonstriker-name">-</span>
+                  <span id="nonstriker-stats">0 (0)</span>
+                </div>
+                <div class="bowler-row">
+                  <span id="bowler-name">Bowler: -</span>
+                  <span id="bowler-stats">0-0 (0)</span>
+                </div>
+              </div>
+              <div class="prob-wrapper">
+                <div class="prob-labels">
+                  <span id="prob-team1-label">Team 1</span>
+                  <span id="prob-team2-label">Team 2</span>
+                </div>
+                <div class="prob-bar">
+                  <div class="prob-team1" id="prob-team1" style="width:50%;"></div>
+                  <div class="prob-team2" id="prob-team2" style="width:50%;"></div>
+                </div>
+              </div>
+              <div style="margin-top:10px;">
+                <div class="ball-tracker" id="ball-tracker"></div>
+              </div>
+              <div style="margin-top:12px; font-size:0.8rem; color:var(--text-secondary);" id="partnership-display">
+                Partnership: 0 (0)
+              </div>
+            </div>
+
+            <div class="right">
+              <div class="control-panel">
+                <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px;">Scoring</div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  <button class="btn btn-primary" data-run-btn="0">0</button>
+                  <button class="btn btn-primary" data-run-btn="1">1</button>
+                  <button class="btn btn-primary" data-run-btn="2">2</button>
+                  <button class="btn btn-primary" data-run-btn="3">3</button>
+                  <button class="btn btn-primary boundary" data-run-btn="4">4</button>
+                  <button class="btn btn-primary boundary" data-run-btn="6">6</button>
+                </div>
+                <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:8px;">Extras</div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  <button class="btn btn-ghost" data-extra-btn="wide">Wd</button>
+                  <button class="btn btn-ghost" data-extra-btn="noball">NB</button>
+                  <button class="btn btn-ghost" data-extra-btn="bye">By</button>
+                  <button class="btn btn-ghost" data-extra-btn="legbye">LB</button>
+                </div>
+                <div style="margin-top:8px;">
+                  <button class="btn btn-primary" id="wicket-btn">
+                    <span class="btn-icon">🏏</span>
+                    <span>Wicket</span>
+                  </button>
+                </div>
+                <div style="margin-top:8px; display:flex; gap:8px;">
+                  <button class="btn btn-ghost" id="undo-ball-btn">
+                    <span class="btn-icon">↩</span>
+                    <span>Undo Last Ball</span>
+                  </button>
+                  <button class="btn btn-ghost" id="end-innings-btn">End Innings</button>
+                </div>
+              </div>
+              <div class="history-panel">
+                <div style="margin-top:12px; font-size:0.8rem; color:var(--text-secondary);">Ball-by-ball</div>
+                <div class="history-log" id="history-log"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-innings-break">
+        <div class="screen-header">
+          <h2 class="screen-title">Innings Break</h2>
+          <p class="screen-subtitle">Review the first innings summary and get ready for the chase.</p>
+        </div>
+        <div class="card">
+          <div class="innings-summary">
+            <div id="innings-summary-text"></div>
+            <div id="target-display"></div>
+            <div id="partnerships-summary"></div>
+          </div>
+          <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+            <button class="btn btn-primary" id="start-second-innings-btn">Start 2nd Innings</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-result">
+        <div class="screen-header">
+          <h2 class="screen-title">Match Result</h2>
+          <p class="screen-subtitle">Final scores, partnerships and Player of the Match.</p>
+        </div>
+        <div class="card">
+          <div class="winner-banner">
+            <div class="winner-title" id="winner-text">Winner</div>
+            <div style="margin-top:6px; font-size:0.9rem; color:var(--text-secondary);" id="result-summary-text"></div>
+          </div>
+          <div style="margin-top:16px;" id="result-scorecards"></div>
+          <div class="potm" id="potm-box">
+            <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:4px;">Player of the Match</div>
+            <div id="potm-text"></div>
+          </div>
+          <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end;">
+            <button class="btn btn-ghost" id="download-pdf-btn">
+              <span class="btn-icon">📄</span>
+              <span>Download Scorecard PDF</span>
+            </button>
+            <button class="btn btn-primary" id="save-stats-btn">
+              <span>Save to Career Stats</span>
+            </button>
+            <button class="btn btn-ghost" id="result-new-match-btn">New Match</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-career">
+        <div class="screen-header">
+          <h2 class="screen-title">Career Stats</h2>
+          <p class="screen-subtitle">Lifetime performance across all saved matches.</p>
+        </div>
+        <div class="card">
+          <div class="career-layout">
+            <div class="career-filter">
+              <div class="form-row">
+                <label class="form-label">Search Player</label>
+                <input class="input" id="career-search-input" placeholder="Player name" />
+              </div>
+              <button class="btn btn-primary" id="career-search-btn">Search</button>
+              <div class="career-player-profile" id="career-player-profile">
+                <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:4px;">Player Profile</div>
+                <div id="career-player-profile-content">Select a player row from the table to view match-by-match stats.</div>
+              </div>
+            </div>
+            <div>
+              <div class="stats-table-wrapper">
+                <table class="stats-table">
+                  <thead>
+                    <tr>
+                      <th>Player</th>
+                      <th>M</th>
+                      <th>R</th>
+                      <th>Avg</th>
+                      <th>SR</th>
+                      <th>Wkts</th>
+                      <th>Eco</th>
+                    </tr>
+                  </thead>
+                  <tbody id="career-stats-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
